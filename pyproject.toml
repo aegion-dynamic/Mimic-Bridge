@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mimic-bridge"
+version = "1.1.0"
+description = "Python serial bridge and CLI for Mimic STM32 firmware"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Aegion Dynamic Solutions LLP" }]
+dependencies = [
+    "pyserial>=3.5",
+    "click>=8.0.0",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+sensors = ["mimic-sensors>=1.0.0"]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://mimic.aegiondynamic.com"
+Repository = "https://github.com/aegion-dynamic/Mimic-Bridge"
+Documentation = "https://mimic.aegiondynamic.com/docs/"
+
+[project.scripts]
+mimic = "mimic.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mimic*"]

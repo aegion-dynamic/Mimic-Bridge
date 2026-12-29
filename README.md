@@ -1,90 +1,64 @@
-<div align="center">
-  <img src="logo.svg" alt="Aegion Dynamics Logo" width="200">
-  <h1>Mimic</h1>
-  <p><strong>Hardware Bridge and Sensor Emulation Starter Pack</strong></p>
-</div>
+# Mimic-Bridge
 
----
-
-## Overview
-
-Mimic is an open-source hardware bridge designed for prototyping IoT and aerospace applications. It allows you to connect a host computer to physical hardware peripherals via Python, enabling basic sensor emulation and protocol testing.
-
-This project is a starter pack for developers who need to interact with hardware without using complex or proprietary tools.
-
-## Supported Boards
-
-- **STM32F411CEU6** (BlackPill)
-- **ESP8266 / ESP32** (Experimental)
-
-## Features
-
-- **I2C**: Master and Slave mode emulation.
-- **SPI**: Master and Slave transactions.
-- **UART**: Serial communication and RS485 testing.
-- **GPIO**: Digital input and output control.
-
----
-
-## Hardware Reference (STM32 BlackPill)
-
-| Peripheral | Pins |
-| :--- | :--- |
-| Host Bridge | PA9 (TX) / PA10 (RX) |
-| I2C 1 | PB8 (SCL) / PB9 (SDA) |
-| SPI 1 | PA5 (SCK) / PA6 (MISO) / PA7 (MOSI) |
-| UART 6 | PA11 (TX) / PA12 (RX) |
-| UART 2 | PA2 (TX) / PA3 (RX) |
-
----
+Python serial bridge and CLI for controlling [Mimic-Firmware](https://github.com/aegion-dynamic/Mimic-Firmware) on the **STM32F411CEU6 (BlackPill)**.
 
 ## Installation
 
-Install the library using pip:
+Requires Python 3.9+.
 
 ```bash
-git clone https://github.com/Karthik-Sarvan/Mimic.git
-cd Mimic
-pip install .
+pip install -e .
 ```
 
----
+To also run sensor simulations (`mimic simulate ...`), install [`mimic-sensors`](https://github.com/aegion-dynamic/Mimic-Sensors).
 
-## Usage
+## CLI Usage
 
-### CLI Emulation
-To emulate a device like the MPU6050:
+Connect your BlackPill `USART2` (`PA2` TX, `PA3` RX, common `GND`) via a 3.3V USB-to-TTL adapter at `115200 8N1`.
+
 ```bash
-mimic-sim mpu6050
+# Auto-detect board and open interactive terminal
+mimic
+
+# Specify port explicitly
+mimic --port /dev/ttyUSB0   # Linux / macOS
+mimic --port COM3           # Windows
+
+# Run a sensor simulation (requires mimic-sensors)
+mimic simulate mpu6050
+mimic simulate bmp280 --protocol spi
+mimic simulate bmp280 --protocol i2c
+mimic simulate gps --instance 1
 ```
 
-### Python API
-Basic script to toggle a pin:
+## Python API
+
 ```python
-from mimic import MimicBridge
+from mimic import MimicBridge, I2CSlave
 
-bridge = MimicBridge()
-if bridge.connect():
-    bridge.execute("PIN_HIGH A5")
+with MimicBridge() as bridge:
+    print(bridge.execute("VERSION"))
+    bridge.execute("PIN_SET_OUT C13")
+    bridge.execute("PIN_LOW C13")
+
+    i2c = I2CSlave(bridge, instance=1)
+    i2c.init(0x68)
+    i2c.set_register(0x75, 0x68)
+    print(i2c.get_registers(0x75, 1))
 ```
 
----
+## Examples
 
-## Contributors
+- [examples/gpio_blink.py](examples/gpio_blink.py) — Blink `PC13` and adjust speed with `PB0`.
+- [examples/button_wait.py](examples/button_wait.py) — Wait for a `PB0` pull-up button press.
 
-Aegion Dynamics welcomes all contributors. If you want to add new sensors, improve the firmware, or fix bugs, please submit a pull request.
+## Development
 
-- **Karthik Sarvan** (Project Maintainer)
-
-*To be listed as a contributor, submit your first Pull Request.*
-
----
+```bash
+pip install -e ".[dev]"
+pytest
+```
 
 ## License
 
-MIT License.
-
----
-
-**Aegion Dynamics**
-# Mimic-Bridge
+MIT License — see [LICENSE](LICENSE).
