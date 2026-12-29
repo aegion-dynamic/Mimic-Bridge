@@ -2,19 +2,10 @@
 /.idea/
 /.vscode/
 
-# Build artifacts
-/build/
-/dist/
-/out/
-/target/
-/bin/
-
-# Logs
-*.log
-
-# Environment files
-.env
-.env.*
+# Build / packaging
+build/
+dist/
+*.egg-info/
 
 # Python
 __pycache__/
@@ -24,10 +15,9 @@ __pycache__/
 .venv/
 venv/
 
-# Node/JS
-node_modules/
-coverage/
-
 # Misc
+*.log
 *.swp
 *.swo
+.env
+.env.*

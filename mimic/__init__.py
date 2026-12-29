@@ -1,3 +1,4 @@
-from .bridge import MimicBridge
+from .bridge import I2CSlave, MimicBridge, SPISlave
 
-__all__ = ['MimicBridge']
+__version__ = "1.1.0"
+__all__ = ["MimicBridge", "I2CSlave", "SPISlave", "__version__"]
